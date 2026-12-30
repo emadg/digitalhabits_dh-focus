@@ -421,6 +421,20 @@ html.compact-ui .edit-panel-overlay .edit-dialog-buttons .secondary-btn {
     border-radius: 4px;
 }
 
+/* Beside the arrow while closed. Screen readers already hear "collapsed". */
+.settings-collapse-hint {
+    margin-left: auto;
+    padding: 0 6px 0 12px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-align: right;
+    text-transform: none;
+}
+
+.settings-collapse-btn[aria-expanded="true"] .settings-collapse-hint {
+    display: none;
+}
+
 .settings-collapse-btn svg {
     flex-shrink: 0;
     width: 14px;

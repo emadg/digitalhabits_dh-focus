@@ -36,6 +36,7 @@ plus platform-relevant tags; strips markdown).
   that size on every site.
 - Settings has a compact style for the popup, with smaller text and less space.
 - The Defaults and FAQ sections in Settings stay closed until you open them.
+  A hint beside the arrow says so.
 
 ### Internal
 
