@@ -17,6 +17,15 @@ async function openPopup(b, width = 310, height = 500) {
     return p;
 }
 
+/** The popup's own stylesheets, for tests that check how something looks. */
+function addStyles(p, ...files) {
+    for (const file of files) {
+        const style = p.window.document.createElement('style');
+        style.textContent = fs.readFileSync(new URL('../Shared (Extension)/Resources/' + file, import.meta.url), 'utf8');
+        p.window.document.head.append(style);
+    }
+}
+
 test('size: the normal one until dragged, then kept for every site', async () => {
     const b = new Browser();
     await b.open('https://www.reddit.com/');
@@ -125,6 +134,24 @@ test('style: comfortable until compact is picked, on every site, also while lock
     clean(b);
 });
 
+test('style: every number box in compact matches the text beside it', async () => {
+    const b = new Browser({ redditAccessDelayStatus: true });
+    await b.open('https://www.reddit.com/');
+    const p = await openPopup(b);
+    addStyles(p, 'popup.css', 'popup_layout.css');
+    const look = el => { const { fontSize, padding } = p.window.getComputedStyle(el); return `${fontSize}, ${padding}`; };
+    const boxes = [...p.window.document.querySelectorAll('input[type="number"]')];
+    assert.deepEqual(boxes.map(el => el.id).sort(), ['accessDelayRepeatSeconds', 'accessDelaySeconds', 'defaultDelaySeconds', 'defaultRepeatSeconds', 'waitTime']);
+    for (const el of boxes) assert.equal(look(el), '16px, 6px', el.id + ' in comfortable');
+    await p.type('uiStyle', 'compact');
+    const label = p.window.document.querySelector('label[for="waitTime"]');
+    assert.equal(p.window.getComputedStyle(label).fontSize, '13px');
+    for (const el of boxes) assert.equal(look(el), '13px, 4px 6px', el.id + ' in compact');
+    if (process.env.DUMP) for (const el of p.window.document.querySelectorAll('#faq-dropdown :is(input:not([type=checkbox]),select,textarea,button,.settings-row-label,.settings-row-hint,p), .feature-panel *, .feature-card *'))
+        console.error(p.window.getComputedStyle(el).fontSize, el.tagName, el.id, el.className);
+    clean(b);
+});
+
 for (const [name, panel, hintText] of [
     ['FAQ', 'faq-panel', 'Click to see FAQs'],
     ['Defaults', 'defaults-panel', 'Click to see defaults'],
@@ -133,9 +160,7 @@ for (const [name, panel, hintText] of [
     await b.open('https://www.reddit.com/');
     let p = await openPopup(b);
     p.window.HTMLElement.prototype.getClientRects = () => [1];
-    const style = p.window.document.createElement('style');
-    style.textContent = fs.readFileSync(new URL('../Shared (Extension)/Resources/popup_layout.css', import.meta.url), 'utf8');
-    p.window.document.head.append(style);
+    addStyles(p, 'popup_layout.css');
     await p.click('help-icon-btn');
     const button = p.window.document.querySelector(`[aria-controls="${panel}"]`);
     const state = () => [button.getAttribute('aria-expanded'), p.el(panel).hidden];

@@ -235,10 +235,12 @@ html.compact-ui .hide-distractions-title {
     font-size: 14px;
 }
 
+/* popup.css styles #waitTime by its id, so it needs naming here too. */
 html.compact-ui .compact-seconds-input,
-html.compact-ui #faq-dropdown .compact-seconds-input {
+html.compact-ui #faq-dropdown .compact-seconds-input,
+html.compact-ui #faq-dropdown #waitTime.compact-seconds-input {
     padding: 4px 6px;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 /* Settings */
