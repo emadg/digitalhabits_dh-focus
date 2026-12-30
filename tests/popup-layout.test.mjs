@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Browser } from './harness.mjs';
+
+const clean = b => assert.deepEqual(b.errors, []);
+
+/** Open the popup, drawn at the given size (jsdom has no layout of its own). */
+async function openPopup(b, width = 310, height = 500) {
+    const p = await b.popup();
+    p.window.document.body.getBoundingClientRect = () => ({ width, height });
+    p.root = p.window.document.documentElement;
+    p.fire = (type, x, y) => p.el('popup-resize-handle').dispatchEvent(
+        Object.assign(new p.window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y }), { pointerId: 1 }));
+    p.drag = (left, down) => { p.fire('pointerdown', 5, 495); p.fire('pointermove', 5 - left, 495 + down); p.fire('pointerup', 5 - left, 495 + down); };
+    p.size = () => ['width', 'height'].map(side => p.root.style.getPropertyValue('--popup-' + side));
+    return p;
+}
+
+test('size: the normal one until dragged, then kept for every site', async () => {
+    const b = new Browser();
+    await b.open('https://www.reddit.com/');
+    let p = await openPopup(b);
+    assert.deepEqual(p.size(), ['', '']);
+    assert.equal(p.root.classList.length, 0, 'no size class');
+    assert.ok(p.el('popupSizeReset').disabled);
+    p.fire('pointerdown', 5, 495);
+    p.fire('pointermove', -85, 545);
+    assert.equal(p.el('popup-resize-size').textContent, '400 × 550', 'shows the size while dragging');
+    assert.deepEqual(p.size(), ['', ''], 'applies on letting go');
+    p.fire('pointerup', -85, 545);
+    assert.deepEqual(p.size(), ['400px', '550px']);
+    assert.ok(p.el('popup-resize-size').hidden);
+    p.close();
+
+    await b.open('https://example.com/');
+    p = await openPopup(b, 400, 550);
+    assert.deepEqual(p.size(), ['400px', '550px'], 'the same on another site');
+    assert.deepEqual(Object.keys(b.data.sync), [], 'nothing saved per site');
+    await p.click('popupSizeReset');
+    assert.deepEqual(p.size(), ['', ''], 'back to normal');
+    p.close();
+    p = await openPopup(b);
+    assert.deepEqual(p.size(), ['', ''], 'and stays normal');
+    clean(b);
+});
+
+test('size: stays within what browsers allow, and one side can change alone', async () => {
+    const b = new Browser();
+    await b.open('https://www.reddit.com/');
+    const p = await openPopup(b);
+    p.drag(90, 2);
+    assert.deepEqual(p.size(), ['400px', ''], 'a height that was not dragged stays automatic');
+    p.drag(5000, 5000);
+    assert.deepEqual(p.size(), ['800px', '600px']);
+    p.drag(-5000, -5000);
+    assert.deepEqual(p.size(), ['280px', '300px']);
+    p.fire('dblclick', 5, 495);
+    assert.deepEqual(p.size(), ['', ''], 'double-click for normal');
+    p.fire('pointerdown', 5, 495);
+    p.fire('pointercancel', 5, 495);
+    p.fire('pointerup', -85, 545);
+    assert.deepEqual(p.size(), ['', ''], 'an interrupted drag changes nothing');
+    p.close();
+    for (const popupSize of ['no', '{"width":"9"}', '{"width":9999,"height":1}']) {
+        b.popupStore = { popupSize };
+        const q = await openPopup(b);
+        assert.deepEqual(q.size(), popupSize.includes('9999') ? ['800px', '300px'] : ['', ''], popupSize);
+        q.close();
+    }
+    clean(b);
+});
+
+test('size: arrow keys work, and the corner works with Settings open or locked', async () => {
+    const b = new Browser({ allSettingsLocked: true });
+    await b.open('https://www.reddit.com/');
+    const p = await openPopup(b);
+    p.el('popup-resize-handle').dispatchEvent(new p.window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    assert.deepEqual(p.size(), ['330px', '']);
+    await p.click('help-icon-btn');
+    assert.equal(p.el('faq-dropdown').style.display, 'block');
+    assert.equal(p.el('popup-resize-handle').tabIndex, -1, 'Settings keeps Tab to itself');
+    p.drag(90, 60);
+    assert.deepEqual(p.size(), ['400px', '560px']);
+    await p.click('popup-resize-handle');
+    assert.equal(p.el('faq-dropdown').style.display, 'block', 'a click on the corner leaves Settings open');
+    await p.click('popupSizeReset');
+    assert.deepEqual(p.size(), ['', ''], 'the reset works while locked');
+    p.window.document.dispatchEvent(new p.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await b.clock.advance(50);
+    assert.equal(p.el('popup-resize-handle').tabIndex, 0);
+    clean(b);
+});
+
+test('size: left to the system on phones and tablets', async () => {
+    const b = new Browser();
+    b.userAgent = 'iPhone';
+    b.popupStore = { popupSize: '{"width":500,"height":500}' };
+    await b.open('https://www.reddit.com/');
+    const p = await openPopup(b);
+    assert.deepEqual(p.size(), ['', '']);
+    assert.equal(p.el('popup-resize-handle'), null);
+    assert.equal(p.el('popupSizeReset'), null, 'and no row for it');
+    clean(b);
+});

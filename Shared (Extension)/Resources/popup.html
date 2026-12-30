@@ -11,9 +11,11 @@
         }
     </style>
     <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="popup_layout.css">
     <script src="shared_data.js"></script>
     <script src="review_store_url.js"></script>
     <script src="popup.js"></script>
+    <script src="popup_layout.js"></script>
 </head>
 
 <body class="popup-loading">
@@ -620,6 +622,15 @@
                                                         data-value="dark">Dark</li>
                                                 </ul>
                                             </div>
+                                        </div>
+                                    </div>
+                                    <div class="settings-row settings-row-desktop">
+                                        <div class="settings-row-copy">
+                                            <span class="settings-row-label">Panel size</span>
+                                            <span class="settings-row-hint">Drag the bottom left corner</span>
+                                        </div>
+                                        <div class="settings-row-control">
+                                            <button type="button" id="popupSizeReset" class="popup-size-reset" aria-label="Reset the panel size" disabled>Reset</button>
                                         </div>
                                     </div>
                                     <div class="settings-row">
