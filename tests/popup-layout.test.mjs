@@ -134,7 +134,7 @@ test('style: comfortable until compact is picked, on every site, also while lock
     clean(b);
 });
 
-test('style: every number box in compact matches the text beside it', async () => {
+test('style: number boxes and menus in compact match the text beside them, and each other', async () => {
     const b = new Browser({ redditAccessDelayStatus: true });
     await b.open('https://www.reddit.com/');
     const p = await openPopup(b);
@@ -147,8 +147,11 @@ test('style: every number box in compact matches the text beside it', async () =
     const label = p.window.document.querySelector('label[for="waitTime"]');
     assert.equal(p.window.getComputedStyle(label).fontSize, '13px');
     for (const el of boxes) assert.equal(look(el), '13px, 4px 6px', el.id + ' in compact');
-    if (process.env.DUMP) for (const el of p.window.document.querySelectorAll('#faq-dropdown :is(input:not([type=checkbox]),select,textarea,button,.settings-row-label,.settings-row-hint,p), .feature-panel *, .feature-card *'))
-        console.error(p.window.getComputedStyle(el).fontSize, el.tagName, el.id, el.className);
+    for (const el of boxes) assert.equal(p.window.getComputedStyle(el).width, '56px', el.id);
+    for (const el of p.window.document.querySelectorAll('.settings-select-trigger')) {
+        const { fontSize, width } = p.window.getComputedStyle(el);
+        assert.deepEqual([fontSize, width], ['13px', '104px'], el.id);
+    }
     clean(b);
 });
 
