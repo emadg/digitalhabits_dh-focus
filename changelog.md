@@ -30,6 +30,13 @@ plus platform-relevant tags; strips markdown).
 - A site you lock on its own keeps what it has when your defaults or exceptions
   change. Sites that were already locked stay locked.
 
+### Fixes & Polish
+
+- [chrome] [edge] [firefox] [macos] You can resize the popup by dragging its bottom left corner. It keeps
+  that size on every site.
+- Settings has a compact style for the popup, with smaller text and less space.
+- The Defaults and FAQ sections in Settings stay closed until you open them.
+
 ### Internal
 
 - Added tests that run the popup and page scripts in a simulated browser: run
