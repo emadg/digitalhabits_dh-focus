@@ -46,7 +46,7 @@ export class Browser {
         this.clock = new Clock();
         this.data = { sync: clone(sync), local: { reddfocus_eula: { acceptedRevision: 1 } }, session: {} }; // test profile only
         this.changed = new Set(); this.background = new Set(); this.tabs = new Map(); this.nextTab = 1; this.active = null; this.errors = [];
-        this.systemDark = false; this.themeListeners = new Set();
+        this.systemDark = false; this.popupStore = {}; this.themeListeners = new Set();
         this.startBackground();
     }
     area(name) {
@@ -115,6 +115,7 @@ export class Browser {
                 };
                 w.CSS = { escape: s => s };
                 w.scrollTo = () => {};
+                if (this.userAgent) Object.defineProperty(w.navigator, 'userAgent', { value: this.userAgent });
             },
         });
         return { dom, close: () => { cleanup.forEach(f => f()); dom.window.close(); } };
@@ -145,13 +146,14 @@ export class Browser {
     async popup() {
         const page = this.window('https://popup.test/popup.html', read('popup.html').replace(/<script src.*?<\/script>/g, ''), null);
         const w = page.dom.window, d = w.document;
-        w.eval(['shared_data.js', 'review_store_url.js', 'popup.js'].map(read).join('\n'));
+        for (const [key, value] of Object.entries(this.popupStore)) w.localStorage.setItem(key, value);
+        w.eval([...read('popup.html').matchAll(/<script src="(.*?)"/g)].map(m => read(m[1])).join('\n'));
         d.dispatchEvent(new w.Event('DOMContentLoaded'));
         await this.clock.advance(900);
         const el = id => d.getElementById(id);
         const settle = () => this.clock.advance(300);
         return {
-            window: w, el, close: () => page.close(),
+            window: w, el, close: () => { this.popupStore = { ...w.localStorage }; page.close(); },
             click: async id => { (typeof id === 'string' ? el(id) : id).click(); await settle(); },
             type: async (id, value) => { el(id).value = value; el(id).dispatchEvent(new w.Event('input', { bubbles: true })); el(id).dispatchEvent(new w.Event('change', { bubbles: true })); await settle(); },
             card: async feature => { d.querySelector(`.feature-card[data-feature="${feature}"]`).click(); await settle(); },
