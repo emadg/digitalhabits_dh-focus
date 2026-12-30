@@ -142,3 +142,252 @@ html.popup-resizing * {
     opacity: 0.55;
     cursor: default;
 }
+
+/* ----- Compact style ----- */
+
+/* The browser's own arrow; the select style draws one. */
+#faq-dropdown #uiStyle {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+html.compact-ui {
+    /* Shrinks what popup.css sizes in rem and em: text, titles and side padding. */
+    font-size: 14px;
+    --settings-overlay-padding-x: 12px;
+    --settings-overlay-padding-y: 8px;
+    --selector-box-size: 14px;
+    --selector-gap: 7px;
+    --selector-row-spacing: 6px;
+    --selector-font-size: 14px;
+    --previews-how-to-font-size: 13px;
+    --previews-how-to-line-height: 18px;
+}
+
+/* The unlock screen has its own text size. */
+html.compact-ui #delay-content {
+    font-size: 16px;
+}
+
+html.compact-ui .popup-sticky-header {
+    padding: 8px 12px;
+}
+
+html.compact-ui .popup-main-scroll {
+    padding: 4px 12px 10px;
+}
+
+html.compact-ui .header-icon-btn svg,
+html.compact-ui #help-icon-btn svg,
+html.compact-ui #settings-lock-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+html.compact-ui .toggle-group {
+    margin-bottom: 10px;
+}
+
+html.compact-ui footer {
+    padding: 4px 0;
+    font-size: 11px;
+}
+
+html.compact-ui button[id$="AddElementButton"],
+html.compact-ui button[id$="ManualAddButton"] {
+    padding: 5px 10px;
+}
+
+html.compact-ui .feature-card {
+    gap: 3px;
+    padding: 4px 7px;
+    border-radius: 9px;
+}
+
+html.compact-ui .feature-card-name {
+    font-size: 12px;
+}
+
+html.compact-ui .feature-card-state {
+    font-size: 11px;
+}
+
+html.compact-ui .feature-panel {
+    padding: 8px 10px;
+}
+
+html.compact-ui .feature-panel-title,
+html.compact-ui .feature-panel-line {
+    font-size: 13px;
+}
+
+html.compact-ui .feature-panel-off,
+html.compact-ui .feature-panel-done {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+html.compact-ui .custom-section-divider {
+    margin: 9px 0;
+}
+
+html.compact-ui .hide-distractions-title {
+    font-size: 14px;
+}
+
+html.compact-ui .compact-seconds-input,
+html.compact-ui #faq-dropdown .compact-seconds-input {
+    padding: 4px 6px;
+    font-size: 14px;
+}
+
+/* Settings */
+html.compact-ui .settings-modal-header {
+    margin-bottom: 8px;
+}
+
+html.compact-ui .settings-stack {
+    gap: 12px;
+}
+
+html.compact-ui .settings-section {
+    gap: 5px;
+}
+
+html.compact-ui .settings-panel-rows > .settings-row {
+    padding: 6px 10px;
+}
+
+html.compact-ui .settings-row-label {
+    font-size: 13px;
+}
+
+html.compact-ui .settings-row-hint {
+    font-size: 11px;
+}
+
+html.compact-ui .settings-row-multiline {
+    gap: 5px;
+}
+
+html.compact-ui .settings-text-input,
+html.compact-ui .settings-number-input:not(.compact-seconds-input) {
+    padding: 5px 8px;
+    font-size: 13px;
+}
+
+html.compact-ui #faq-dropdown .settings-select-trigger {
+    padding: 4px 24px 4px 8px;
+    font-size: 13px;
+    background-position: right 8px center;
+}
+
+html.compact-ui #faq-dropdown .theme-select-option {
+    padding: 5px 8px;
+    font-size: 13px;
+}
+
+html.compact-ui .popup-size-reset,
+html.compact-ui .settings-action-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+html.compact-ui .enforcement-switch {
+    width: 36px;
+    height: 20px;
+}
+
+html.compact-ui .enforcement-slider::before {
+    width: 16px;
+    height: 16px;
+}
+
+html.compact-ui .enforcement-switch input:checked + .enforcement-slider::before {
+    transform: translateX(16px);
+}
+
+html.compact-ui .faq-trigger {
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+html.compact-ui .faq-content {
+    padding: 0 10px;
+}
+
+html.compact-ui .faq-item[data-state="open"] .faq-content {
+    padding: 0 10px 8px;
+}
+
+html.compact-ui .faq-content p,
+html.compact-ui .settings-feedback-text {
+    font-size: 12.5px;
+}
+
+html.compact-ui .settings-feedback-footer {
+    padding: 8px 10px;
+}
+
+html.compact-ui .settings-modal-buttons {
+    padding: 8px 12px;
+}
+
+html.compact-ui #faq-dropdown .modal-btn.cancel-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+/* Dialogs */
+html.compact-ui .lock-start-dialog {
+    padding: 18px 18px 14px;
+}
+
+html.compact-ui .lock-start-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 10px;
+}
+
+html.compact-ui .lock-start-message {
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+
+html.compact-ui .lock-start-primary-btn,
+html.compact-ui .lock-start-secondary-btn {
+    padding: 8px 14px;
+    font-size: 13px;
+}
+
+html.compact-ui .lock-start-secondary-btn {
+    margin-top: 8px;
+}
+
+html.compact-ui .lock-start-footer {
+    margin-top: 12px;
+}
+
+html.compact-ui .edit-dialog-scroll {
+    padding: 14px 14px 4px;
+}
+
+html.compact-ui .edit-dialog-field {
+    margin-bottom: 11px;
+}
+
+html.compact-ui .edit-dialog-field input,
+html.compact-ui .edit-dialog-field textarea {
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+html.compact-ui .edit-dialog-buttons {
+    padding: 8px 14px 14px;
+}
+
+html.compact-ui .edit-panel-overlay .edit-dialog-buttons .primary-btn,
+html.compact-ui .edit-panel-overlay .edit-dialog-buttons .secondary-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+}

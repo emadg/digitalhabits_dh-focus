@@ -102,3 +102,24 @@ test('size: left to the system on phones and tablets', async () => {
     assert.equal(p.el('popupSizeReset'), null, 'and no row for it');
     clean(b);
 });
+
+test('style: comfortable until compact is picked, on every site, also while locked', async () => {
+    const b = new Browser({ allSettingsLocked: true });
+    await b.open('https://www.reddit.com/');
+    let p = await openPopup(b);
+    assert.equal(p.el('uiStyle').value, 'comfortable');
+    assert.ok(!p.root.classList.contains('compact-ui'));
+    assert.ok(!p.el('uiStyle').disabled);
+    await p.type('uiStyle', 'compact');
+    assert.ok(p.root.classList.contains('compact-ui'), 'applies at once');
+    p.close();
+
+    await b.open('https://example.com/');
+    p = await openPopup(b);
+    assert.equal(p.el('uiStyle').value, 'compact');
+    assert.ok(p.root.classList.contains('compact-ui'));
+    await p.type('uiStyle', 'comfortable');
+    assert.ok(!p.root.classList.contains('compact-ui'));
+    assert.ok(!('uiStyle' in b.data.sync));
+    clean(b);
+});

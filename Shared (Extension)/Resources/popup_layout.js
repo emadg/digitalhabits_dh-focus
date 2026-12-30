@@ -2,6 +2,7 @@
 //
 // The popup's own look, the same on every site:
 //   - its size, dragged from the bottom left corner and kept on this computer
+//   - its style, Comfortable or Compact (html.compact-ui, popup_layout.css)
 // Runs in <head>, so a saved size is there before the popup is first drawn.
 // On phones and tablets the system sizes the popup, so the size and style stay off.
 
@@ -120,8 +121,30 @@
         applySize(savedSize());
     }
 
+    // --- Style ---
+    function applyStyle(style) {
+        root.classList.toggle('compact-ui', style === 'compact');
+        const select = document.getElementById('uiStyle');
+        if (select) select.value = style === 'compact' ? 'compact' : 'comfortable';
+    }
+
+    function setupStyle() {
+        const select = document.getElementById('uiStyle');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            applyStyle(select.value);
+            if (select.value === 'compact') chrome.storage.sync.set({ uiStyle: 'compact' });
+            else chrome.storage.sync.remove('uiStyle');
+        });
+    }
+
+    let style = null;
     if (!isMobile) {
         applySize(savedSize());
+        chrome.storage.sync.get('uiStyle', function (result) {
+            style = result.uiStyle;
+            applyStyle(style);
+        });
     }
     document.addEventListener('DOMContentLoaded', function () {
         if (isMobile) {
@@ -130,5 +153,7 @@
             return;
         }
         setupResize();
+        setupStyle();
+        if (style !== null) applyStyle(style);
     });
 })();
