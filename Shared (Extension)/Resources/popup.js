@@ -996,6 +996,11 @@ document.addEventListener('DOMContentLoaded', function () {
             setupSettingsPanelTabOrder(options || {});
 
             const scrollToId = options && options.scrollToId;
+            // A section that is closed opens first (popup_layout.js).
+            if (window.openSettingsSectionOf) {
+                window.openSettingsSectionOf(scrollToId);
+                window.openSettingsSectionOf(options && options.focusId);
+            }
             if (scrollToId) {
                 const target = document.getElementById(scrollToId);
                 if (target) {

@@ -123,3 +123,32 @@ test('style: comfortable until compact is picked, on every site, also while lock
     assert.ok(!('uiStyle' in b.data.sync));
     clean(b);
 });
+
+for (const [name, panel] of [
+    ['FAQ', 'faq-panel'],
+]) test(`sections: ${name} is closed each time the popup opens`, async () => {
+    const b = new Browser();
+    await b.open('https://www.reddit.com/');
+    let p = await openPopup(b);
+    p.window.HTMLElement.prototype.getClientRects = () => [1];
+    await p.click('help-icon-btn');
+    const button = p.window.document.querySelector(`[aria-controls="${panel}"]`);
+    const state = () => [button.getAttribute('aria-expanded'), p.el(panel).hidden];
+    assert.equal(button.textContent, name);
+    assert.deepEqual(state(), ['false', true]);
+    const inside = p.el(panel).querySelector('button, input:not([hidden])');
+    assert.equal(inside.tabIndex, -1, 'closed: skipped by Tab');
+    await p.click(button);
+    assert.deepEqual(state(), ['true', false]);
+    assert.ok(button.tabIndex > 0);
+    assert.equal(inside.tabIndex, button.tabIndex, 'open: Tab goes from the heading into it');
+    await p.click(button);
+    assert.deepEqual(state(), ['false', true]);
+    await p.click(button);
+    p.close();
+    p = await openPopup(b);
+    assert.ok(p.el(panel).hidden, 'closed again next time');
+    p.window.openSettingsSectionOf(p.el(panel).querySelector('[id]')?.id ?? panel);
+    assert.ok(!p.el(panel).hidden, 'opens when something in it is jumped to');
+    clean(b);
+});

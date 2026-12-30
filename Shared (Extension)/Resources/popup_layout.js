@@ -3,6 +3,7 @@
 // The popup's own look, the same on every site:
 //   - its size, dragged from the bottom left corner and kept on this computer
 //   - its style, Comfortable or Compact (html.compact-ui, popup_layout.css)
+//   - Settings sections that open and close (.settings-collapse-btn)
 // Runs in <head>, so a saved size is there before the popup is first drawn.
 // On phones and tablets the system sizes the popup, so the size and style stay off.
 
@@ -138,6 +139,37 @@
         });
     }
 
+    // --- Settings sections ---
+    // Closed each time the popup opens (the panels are hidden in popup.html).
+    function setSectionOpen(button, open) {
+        const panel = document.getElementById(button.getAttribute('aria-controls'));
+        if (!panel) return;
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.hidden = !open;
+        if (!open) return;
+        // popup.js numbered the tab order while these were hidden. Controls with
+        // the heading's number come right after it.
+        panel.querySelectorAll('button, input, select, textarea').forEach(function (el) {
+            el.tabIndex = button.tabIndex;
+        });
+    }
+
+    function setupSections() {
+        document.querySelectorAll('.settings-collapse-btn').forEach(function (button) {
+            button.addEventListener('click', function () {
+                setSectionOpen(button, button.getAttribute('aria-expanded') !== 'true');
+            });
+        });
+    }
+
+    /** For popup.js, before it scrolls to or focuses something in Settings. */
+    window.openSettingsSectionOf = function (id) {
+        const target = id && document.getElementById(id);
+        const section = target && target.closest('.settings-section');
+        const button = section && section.querySelector('.settings-collapse-btn');
+        if (button) setSectionOpen(button, true);
+    };
+
     let style = null;
     if (!isMobile) {
         applySize(savedSize());
@@ -147,6 +179,7 @@
         });
     }
     document.addEventListener('DOMContentLoaded', function () {
+        setupSections();
         if (isMobile) {
             // Rows for what isn't used there.
             document.querySelectorAll('.settings-row-desktop').forEach(row => row.remove());

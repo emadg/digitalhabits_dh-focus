@@ -391,3 +391,52 @@ html.compact-ui .edit-panel-overlay .edit-dialog-buttons .secondary-btn {
     padding: 6px 12px;
     font-size: 13px;
 }
+
+/* ----- Settings sections that open and close ----- */
+
+.settings-collapse-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+    padding: 4px 0;
+    border: none;
+    background: none;
+    /* Looks like the headings that don't close. */
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.settings-collapse-btn:hover {
+    color: var(--text-primary);
+}
+
+.settings-collapse-btn:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.settings-collapse-btn svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+}
+
+.settings-collapse-btn[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.settings-panel[hidden] {
+    display: none;
+}
