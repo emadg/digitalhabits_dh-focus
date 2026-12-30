@@ -239,6 +239,9 @@ html.compact-ui .hide-distractions-title {
 html.compact-ui .compact-seconds-input,
 html.compact-ui #faq-dropdown .compact-seconds-input,
 html.compact-ui #faq-dropdown #waitTime.compact-seconds-input {
+    width: 56px;
+    min-width: 56px;
+    max-width: 56px;
     padding: 4px 6px;
     font-size: 13px;
 }
@@ -279,9 +282,10 @@ html.compact-ui .settings-number-input:not(.compact-seconds-input) {
 }
 
 html.compact-ui #faq-dropdown .settings-select-trigger {
-    padding: 4px 24px 4px 8px;
+    width: 104px;
+    padding: 4px 16px 4px 8px;
     font-size: 13px;
-    background-position: right 8px center;
+    background-position: right 3px center;
 }
 
 html.compact-ui #faq-dropdown .theme-select-option {
