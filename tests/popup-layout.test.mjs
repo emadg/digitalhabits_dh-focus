@@ -126,6 +126,7 @@ test('style: comfortable until compact is picked, on every site, also while lock
 
 for (const [name, panel] of [
     ['FAQ', 'faq-panel'],
+    ['Defaults', 'defaults-panel'],
 ]) test(`sections: ${name} is closed each time the popup opens`, async () => {
     const b = new Browser();
     await b.open('https://www.reddit.com/');
