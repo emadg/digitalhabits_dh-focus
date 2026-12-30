@@ -1,0 +1,144 @@
+/* The popup's size (popup_layout.js). Loaded after popup.css. */
+
+html.popup-has-width body:not(.eula-gate-active, .popup-showing-blocked-page) {
+    width: var(--popup-width);
+}
+
+/* Everything that scrolls in the popup is capped by --popup-max-height. */
+html.popup-has-height:not(:has(body:is(.eula-gate-active, .popup-showing-blocked-page))) {
+    --popup-max-height: var(--popup-height);
+}
+
+html.popup-has-height body:not(.eula-gate-active, .popup-showing-blocked-page) {
+    height: var(--popup-height);
+    min-height: 0;
+}
+
+html.popup-has-height body:not(.eula-gate-active, .popup-showing-blocked-page) #popup-content {
+    max-height: none;
+}
+
+/* The unlock screen shares a chosen height: the picture gives way first, then
+   the message scrolls, and the countdown always shows. */
+html.popup-has-height #delay-content[style*="display: block"] {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+html.popup-has-height #delay-message {
+    flex: 0 1 auto;
+    min-height: 2.8em;
+    max-height: none;
+    overflow-y: auto;
+}
+
+html.popup-has-height #delay-content img {
+    flex: 0 1000 auto;
+    min-height: 40px;
+    margin: calc(var(--popup-height) * 0.05) 40px;
+    object-fit: contain;
+}
+
+html.popup-has-height .delay-time-wrapper {
+    flex: none;
+}
+
+/* The lock dialog can be taller than a small popup: scroll it from its top. */
+html.popup-has-height .lock-start-overlay {
+    align-items: flex-start;
+}
+
+html.popup-has-height .lock-start-dialog {
+    margin: auto;
+}
+
+#popup-resize-handle {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    /* Above Settings, under dialogs. */
+    z-index: 1001;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    border-radius: 0 6px 0 0;
+    /* Two short diagonal lines, as on a window's corner. */
+    background: linear-gradient(45deg, transparent 5px, var(--icon-color) 5px 6.2px, transparent 6.2px 8.5px, var(--icon-color) 8.5px 9.7px, transparent 9.7px);
+    opacity: 0.6;
+    cursor: nesw-resize;
+    touch-action: none;
+}
+
+#popup-resize-handle:hover,
+.popup-resizing #popup-resize-handle {
+    opacity: 1;
+}
+
+#popup-resize-handle:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: -2px;
+    opacity: 1;
+}
+
+body:is(.eula-gate-active, .popup-showing-blocked-page) #popup-resize-handle {
+    display: none;
+}
+
+html.popup-resizing,
+html.popup-resizing * {
+    cursor: nesw-resize !important;
+    user-select: none;
+}
+
+/* The new size, while dragging. */
+#popup-resize-size {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    z-index: 10003;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background-color: var(--redd-navy);
+    color: var(--redd-canvas);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#popup-resize-size[hidden] {
+    display: none;
+}
+
+/* These rows need more room than those with a switch. */
+#faq-dropdown .settings-row:has(#uiStyle, .popup-size-reset) {
+    --settings-control-width: 124px;
+}
+
+.popup-size-reset {
+    padding: 6px 14px;
+    border: 1px solid var(--border-color-medium);
+    border-radius: 8px;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.popup-size-reset:hover:not(:disabled) {
+    border-color: var(--border-hover);
+}
+
+.popup-size-reset:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+.popup-size-reset:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
