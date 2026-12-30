@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { Browser } from './harness.mjs';
 
 const clean = b => assert.deepEqual(b.errors, []);
@@ -124,23 +125,31 @@ test('style: comfortable until compact is picked, on every site, also while lock
     clean(b);
 });
 
-for (const [name, panel] of [
-    ['FAQ', 'faq-panel'],
-    ['Defaults', 'defaults-panel'],
+for (const [name, panel, hintText] of [
+    ['FAQ', 'faq-panel', 'Click to see FAQs'],
+    ['Defaults', 'defaults-panel', 'Click to see defaults'],
 ]) test(`sections: ${name} is closed each time the popup opens`, async () => {
     const b = new Browser();
     await b.open('https://www.reddit.com/');
     let p = await openPopup(b);
     p.window.HTMLElement.prototype.getClientRects = () => [1];
+    const style = p.window.document.createElement('style');
+    style.textContent = fs.readFileSync(new URL('../Shared (Extension)/Resources/popup_layout.css', import.meta.url), 'utf8');
+    p.window.document.head.append(style);
     await p.click('help-icon-btn');
     const button = p.window.document.querySelector(`[aria-controls="${panel}"]`);
     const state = () => [button.getAttribute('aria-expanded'), p.el(panel).hidden];
-    assert.equal(button.textContent, name);
+    const hint = button.querySelector('.settings-collapse-hint');
+    const hintShows = () => p.window.getComputedStyle(hint).display !== 'none';
+    assert.equal(button.firstChild.textContent, name);
+    assert.equal(hint.textContent, hintText);
+    assert.ok(hintShows());
     assert.deepEqual(state(), ['false', true]);
     const inside = p.el(panel).querySelector('button, input:not([hidden])');
     assert.equal(inside.tabIndex, -1, 'closed: skipped by Tab');
     await p.click(button);
     assert.deepEqual(state(), ['true', false]);
+    assert.ok(!hintShows(), 'no hint once it is open');
     assert.ok(button.tabIndex > 0);
     assert.equal(inside.tabIndex, button.tabIndex, 'open: Tab goes from the heading into it');
     await p.click(button);
